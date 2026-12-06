@@ -1,2 +1,26 @@
-# qerckhoff
-Educational cryptography scanner and learning lab
+# Qerckhoff
+
+> Inspect the crypto. Understand the risk. Prepare for what's next.
+
+Qerckhoff is an educational cryptography scanner and learning lab,
+inspired by hands-on OpenSSL experiments with encryption modes,
+keys, IVs, and padding.
+
+## Planned capabilities
+
+- Identify selected cryptographic misuse patterns in source code.
+- Explain findings through reproducible educational demonstrations.
+- Produce reports for developers and CI pipelines.
+- Build a best-effort inventory for post-quantum migration review.
+
+## Status
+
+Day 1: project setup. The scanner has not yet been implemented.
+
+## Safety
+
+Qerckhoff is an educational project, not an audited security tool.
+It cannot guarantee that code is secure or post-quantum ready.
+See [ETHICS.md](ETHICS.md).
+
+Follow the build in [the development log](docs/devlog/).
