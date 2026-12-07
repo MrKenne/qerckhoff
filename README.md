@@ -16,6 +16,7 @@ keys, IVs, and padding.
 ## Status
 
 Day 1: project setup. The scanner has not yet been implemented.
+Day 2: package skeleton ready. `qerckhoff --version` works. The scanner is not implemented yet.
 
 ## Safety
 
