@@ -1,5 +1,7 @@
 # Qerckhoff
 
+[![CI](https://github.com/MrKenne/qerckhoff/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MrKenne/qerckhoff/actions/workflows/ci.yml)
+
 > Inspect the crypto. Understand the risk. Prepare for what's next.
 
 Qerckhoff is an educational cryptography scanner and learning lab,
