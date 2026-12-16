@@ -1,0 +1,1 @@
+"""Core building blocks of Qerckhoff: severities, findings and rules."""
