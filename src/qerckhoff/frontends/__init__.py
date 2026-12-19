@@ -1,0 +1,1 @@
+"""Front-ends read a source file and expose what rules need to inspect."""
