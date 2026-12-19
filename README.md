@@ -17,10 +17,11 @@ keys, IVs, and padding.
 
 ## Status
 
-Day 1: Project setup. The scanner has not yet been implemented.
-Day 2: Package skeleton ready. `qerckhoff --version` works. The scanner is not implemented yet.
-Day 3: Continuous integration is in place. Tests run automatically on every push.`qerckhoff--version` works. The scanner is not implemented yet.
-Day 4: Core data model (Severity, Finding, Rule, rule registry) and ruff linting in CI
+- Day 1: Project setup. The scanner has not yet been implemented.
+- Day 2: Package skeleton ready. `qerckhoff --version` works. The scanner is not implemented yet.
+- Day 3: Continuous integration is in place. Tests run automatically on every push.`qerckhoff--version` works. The scanner is not implemented yet.
+- Day 4: Core data model (Severity, Finding, Rule, rule registry) and ruff linting in CI
+- Day 5: shell corpus (9 vulnerable/fixed pairs, QK001-QK009) and corpus tests
 
 ## Safety
 
