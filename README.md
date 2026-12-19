@@ -22,6 +22,7 @@ keys, IVs, and padding.
 - Day 3: Continuous integration is in place. Tests run automatically on every push.`qerckhoff--version` works. The scanner is not implemented yet.
 - Day 4: Core data model (Severity, Finding, Rule, rule registry) and ruff linting in CI
 - Day 5: shell corpus (9 vulnerable/fixed pairs, QK001-QK009) and corpus tests
+- Day 6: shell front-end (parses scripts into commands with line numbers)
 
 ## Safety
 
