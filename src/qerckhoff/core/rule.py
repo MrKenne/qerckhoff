@@ -1,10 +1,11 @@
 """The Rule base class that every Qerckhoff check inherits from."""
 
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
 from qerckhoff.core.finding import Finding
 from qerckhoff.core.severity import Severity
+from qerckhoff.frontends.shell import ShellCommand
 
 
 class Rule(ABC):
@@ -18,8 +19,10 @@ class Rule(ABC):
     severity: Severity
 
     @abstractmethod
-    def check(self, path: str, text: str) -> Iterable[Finding]:
-        """Look at one file's text and yield a Finding for each problem."""
+    def check(
+        self, path: str, commands: Sequence[ShellCommand]
+    ) -> Iterable[Finding]:
+        """Look at one script's commands and yield a Finding per problem."""
 
     def finding(
         self, message: str, path: str, line: int, snippet: str = ""

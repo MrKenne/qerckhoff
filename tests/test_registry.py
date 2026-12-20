@@ -3,6 +3,7 @@ import pytest
 from qerckhoff.core.registry import RuleRegistry
 from qerckhoff.core.rule import Rule
 from qerckhoff.core.severity import Severity
+from qerckhoff.frontends.shell import parse_shell
 
 
 class DummyRule(Rule):
@@ -10,10 +11,10 @@ class DummyRule(Rule):
     title = "Dummy"
     severity = Severity.LOW
 
-    def check(self, path, text):
-        for number, line in enumerate(text.splitlines(), start=1):
-            if "bad" in line:
-                yield self.finding("found bad", path, number, line.strip())
+    def check(self, path, commands):
+        for command in commands:
+            if "bad" in command.words:
+                yield self.finding("found bad", path, command.line, command.source)
 
 
 class OtherRule(DummyRule):
@@ -57,7 +58,8 @@ def test_rule_cannot_be_used_without_check():
 
 
 def test_rule_check_yields_findings_with_rule_data():
-    findings = list(DummyRule().check("a.sh", "fine\nthis is bad\n"))
+    commands = parse_shell("echo fine\necho bad\n")
+    findings = list(DummyRule().check("a.sh", commands))
     assert len(findings) == 1
     assert findings[0].rule_id == "QK999"
     assert findings[0].severity == Severity.LOW
