@@ -24,6 +24,7 @@ keys, IVs, and padding.
 - Day 5: shell corpus (9 vulnerable/fixed pairs, QK001-QK009) and corpus tests
 - Day 6: shell front-end (parses scripts into commands with line numbers)
 - Day 7: first rule (QK001, ECB mode), text reporter and `qerckhoff scan FILE`
+- Day 8: `scan` accepts folders, `--fail-on`, exit codes 0/1/2
 
 ## Safety
 

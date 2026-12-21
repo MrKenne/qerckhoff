@@ -5,7 +5,8 @@ import sys
 from typing import Optional, Sequence
 
 from qerckhoff import __version__
-from qerckhoff.commands import EXIT_ERROR, run_scan
+from qerckhoff.commands import run_scan
+from qerckhoff.core.severity import Severity
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -23,9 +24,21 @@ def build_parser() -> argparse.ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command", metavar="<command>")
     scan = subparsers.add_parser(
-        "scan", help="scan a shell script for cryptographic misuse"
+        "scan", help="scan shell scripts for cryptographic misuse"
     )
-    scan.add_argument("path", help="the script to scan")
+    scan.add_argument("path", help="a script, or a folder of scripts")
+    scan.add_argument(
+        "--fail-on",
+        default="info",
+        type=str.lower,
+        choices=[severity.label for severity in Severity],
+        metavar="LEVEL",
+        help=(
+            "exit with 1 only if a finding is at least this severe "
+            "(info, low, medium, high, critical; default: info, "
+            "so any finding fails)"
+        ),
+    )
     return parser
 
 
@@ -33,8 +46,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "scan":
-        report, code = run_scan(args.path)
-        print(report, file=sys.stderr if code == EXIT_ERROR else sys.stdout)
-        return code
+        result = run_scan(args.path, Severity.from_name(args.fail_on))
+        if result.report:
+            print(result.report)
+        for message in result.errors:
+            print(message, file=sys.stderr)
+        return result.exit_code
     parser.print_help()
     return 0
