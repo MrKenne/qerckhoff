@@ -64,7 +64,9 @@ def test_scan_folder_flags_vulnerable_corpus_and_clears_fixed(capsys):
     assert main(["scan", str(CORPUS / "vulnerable")]) == 1
     out = capsys.readouterr().out
     assert "qk001_ecb.sh:7: QK001" in out
-    assert "1 finding" in out
+    assert "QK002 [high]" in out
+    assert "QK003 [critical]" in out
+    assert "3 findings" in out
     assert main(["scan", str(CORPUS / "fixed")]) == 0
     assert "No findings." in capsys.readouterr().out
 

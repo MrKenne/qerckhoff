@@ -25,6 +25,7 @@ keys, IVs, and padding.
 - Day 6: shell front-end (parses scripts into commands with line numbers)
 - Day 7: first rule (QK001, ECB mode), text reporter and `qerckhoff scan FILE`
 - Day 8: `scan` accepts folders, `--fail-on`, exit codes 0/1/2
+- Day 9: rules QK002 (static IV) and QK003 (hardcoded key or password)
 
 ## Safety
 
