@@ -4,8 +4,8 @@ from qerckhoff import commands
 from qerckhoff.commands import run_scan
 from qerckhoff.core.severity import Severity
 
-ECB = "openssl enc -aes-128-ecb -in a -out b\n"
-CBC = "openssl enc -aes-256-cbc -in a -out b\n"
+ECB = "openssl enc -aes-128-ecb -pbkdf2 -in a -out b\n"
+CBC = "openssl enc -aes-256-cbc -pbkdf2 -in a -out b\n"
 
 
 def write(folder, name, text):

@@ -26,11 +26,15 @@ def test_scan_file_uses_forward_slashes():
 
 def test_scan_file_survives_bad_bytes(tmp_path):
     script = tmp_path / "odd.sh"
-    script.write_bytes(b"\xff\nopenssl enc -aes-128-ecb -in a -out b\n")
+    script.write_bytes(b"\xff\nopenssl enc -aes-128-ecb -pbkdf2 -in a -out b\n")
     findings = scan_file(script)
     assert [finding.line for finding in findings] == [2]
 
 
 def test_each_finding_has_its_own_line():
-    text = "openssl enc -aes-128-ecb -in a\necho hi\nopenssl enc -des-ecb -in a\n"
+    text = (
+        "openssl enc -aes-128-ecb -pbkdf2 -in a\n"
+        "echo hi\n"
+        "openssl enc -des-ecb -pbkdf2 -in a\n"
+    )
     assert [finding.line for finding in scan_text("t.sh", text)] == [1, 3]

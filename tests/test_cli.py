@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -7,7 +8,7 @@ from qerckhoff.cli import main
 
 CORPUS = Path(__file__).resolve().parent.parent / "corpus"
 ECB = "openssl enc -aes-128-ecb -in a -out b\n"
-CBC = "openssl enc -aes-256-cbc -in a -out b\n"
+CBC = "openssl enc -aes-256-cbc -pbkdf2 -in a -out b\n"
 
 
 def write_script(folder, text, name="script.sh"):
@@ -61,14 +62,23 @@ def test_scan_real_corpus_pair(capsys):
 
 
 def test_scan_folder_flags_vulnerable_corpus_and_clears_fixed(capsys):
-    assert main(["scan", str(CORPUS / "vulnerable")]) == 1
+    corpus = Path(__file__).resolve().parents[1] / "corpus"
+
+    code = main(["scan", str(corpus / "vulnerable")])
     out = capsys.readouterr().out
-    assert "qk001_ecb.sh:7: QK001" in out
-    assert "QK002 [high]" in out
+    assert code == 1
+    assert sorted(set(re.findall(r"QK\d{3}", out))) == [
+        "QK001", "QK002", "QK003", "QK004", "QK005",
+    ]  # fmt: skip
     assert "QK003 [critical]" in out
-    assert "3 findings" in out
-    assert main(["scan", str(CORPUS / "fixed")]) == 0
-    assert "No findings." in capsys.readouterr().out
+    assert "QK004 [medium]" in out
+    assert "QK005 [medium]" in out
+    assert "5 findings" in out
+
+    code = main(["scan", str(corpus / "fixed")])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "No findings." in out
 
 
 def test_fail_on_critical_still_prints_but_exits_0(tmp_path, capsys):
