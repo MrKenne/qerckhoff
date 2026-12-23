@@ -27,6 +27,7 @@ keys, IVs, and padding.
 - Day 8: `scan` accepts folders, `--fail-on`, exit codes 0/1/2
 - Day 9: rules QK002 (static IV) and QK003 (hardcoded key or password)
 - Day 10: rules QK004 (no salt) and QK005 (`enc` without `-pbkdf2`)
+- Day 11: rules QK006 (MD5/SHA-1) and QK009 (DES/3DES/RC4)
 
 ## Safety
 

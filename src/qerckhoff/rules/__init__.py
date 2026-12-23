@@ -4,6 +4,8 @@ from qerckhoff.rules import (
     qk003_hardcoded_key,
     qk004_no_salt,
     qk005_no_pbkdf2,
+    qk006_weak_hash,
+    qk009_legacy_cipher,
 )
 
 __all__ = [
@@ -12,4 +14,6 @@ __all__ = [
     "qk003_hardcoded_key",
     "qk004_no_salt",
     "qk005_no_pbkdf2",
+    "qk006_weak_hash",
+    "qk009_legacy_cipher",
 ]

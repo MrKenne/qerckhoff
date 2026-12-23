@@ -35,6 +35,6 @@ def test_each_finding_has_its_own_line():
     text = (
         "openssl enc -aes-128-ecb -pbkdf2 -in a\n"
         "echo hi\n"
-        "openssl enc -des-ecb -pbkdf2 -in a\n"
+        "openssl enc -aes-256-ecb -pbkdf2 -in a\n"
     )
     assert [finding.line for finding in scan_text("t.sh", text)] == [1, 3]

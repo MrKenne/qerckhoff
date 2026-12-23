@@ -11,7 +11,7 @@ CORPUS = Path(__file__).resolve().parent.parent / "corpus"
 TARGET = re.compile(r"^# qerckhoff-target: (QK\d{3})$", re.MULTILINE)
 
 # Add each rule's id here on the day it is implemented.
-IMPLEMENTED = {"QK001", "QK002", "QK003", "QK004", "QK005"}
+IMPLEMENTED = {"QK001", "QK002", "QK003", "QK004", "QK005", "QK006", "QK009"}
 
 
 def implemented_samples():
