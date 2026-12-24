@@ -6,15 +6,36 @@ from qerckhoff.core.finding import Finding
 from qerckhoff.core.registry import registry
 from qerckhoff.core.rule import Rule
 from qerckhoff.core.severity import Severity
+from qerckhoff.frontends.python import PyCall
 from qerckhoff.frontends.shell import ShellCommand
 
 _WEAK_HASHES = {"md4": "MD4", "md5": "MD5", "sha1": "SHA-1"}
 _WEAK_PROGRAMS = {"md5sum": "MD5", "sha1sum": "SHA-1"}
 
+_HAZMAT = "cryptography.hazmat.primitives.hashes."
+_PYTHON_CALLS = {
+    "hashlib.md5": "MD5",
+    "hashlib.sha1": "SHA-1",
+    "Crypto.Hash.MD5.new": "MD5",
+    "Crypto.Hash.SHA1.new": "SHA-1",
+    "Cryptodome.Hash.MD5.new": "MD5",
+    "Cryptodome.Hash.SHA1.new": "SHA-1",
+    _HAZMAT + "MD5": "MD5",
+    _HAZMAT + "SHA1": "SHA-1",
+}
+# Calls whose first argument names the algorithm: hashlib.new("md5").
+_PYTHON_BY_NAME = {"hashlib.new", "hashlib.pbkdf2_hmac"}
+
 
 def _canonical(name: str) -> str:
     """'-SHA-1' -> 'sha1', '-md5' -> 'md5'."""
     return name.lower().lstrip("-").replace("-", "")
+
+
+def _message(label: str) -> str:
+    return (
+        f"{label} is broken for collision resistance; use SHA-256 or stronger."
+    )
 
 
 def _weak_hash(command: ShellCommand) -> str | None:
@@ -36,6 +57,17 @@ def _weak_hash(command: ShellCommand) -> str | None:
     return None
 
 
+def _python_weak_hash(call: PyCall) -> str | None:
+    label = _PYTHON_CALLS.get(call.name)
+    if label is not None:
+        return label
+    if call.name in _PYTHON_BY_NAME:
+        name = call.str_arg(0)
+        if name is not None:
+            return _WEAK_HASHES.get(_canonical(name))
+    return None
+
+
 @registry.register
 class WeakHash(Rule):
     rule_id = "QK006"
@@ -48,8 +80,14 @@ class WeakHash(Rule):
         for command in commands:
             label = _weak_hash(command)
             if label is not None:
-                message = (
-                    f"{label} is broken for collision resistance; "
-                    "use SHA-256 or stronger."
+                yield self.finding(
+                    _message(label), path, command.line, command.source
                 )
-                yield self.finding(message, path, command.line, command.source)
+
+    def check_python(
+        self, path: str, calls: Sequence[PyCall]
+    ) -> Iterator[Finding]:
+        for call in calls:
+            label = _python_weak_hash(call)
+            if label is not None:
+                yield self.finding(_message(label), path, call.line, call.source)

@@ -25,7 +25,7 @@ def test_finds_scripts_in_subfolders_in_stable_order(tmp_path):
 
 def test_other_file_types_are_ignored(tmp_path):
     touch(tmp_path, "notes.txt")
-    touch(tmp_path, "tool.py")
+    touch(tmp_path, "tool.txt")
     touch(tmp_path, "run.sh")
     assert names(tmp_path, find_scripts(tmp_path)) == ["run.sh"]
 

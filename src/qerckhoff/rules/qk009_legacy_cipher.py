@@ -7,6 +7,7 @@ from qerckhoff.core.finding import Finding
 from qerckhoff.core.registry import registry
 from qerckhoff.core.rule import Rule
 from qerckhoff.core.severity import Severity
+from qerckhoff.frontends.python import PyCall
 from qerckhoff.frontends.shell import ShellCommand
 
 # des, des3, desx, des-cbc, des-ede3-cbc, 3des, rc2, rc2-cbc, rc4, rc4-40 ...
@@ -19,6 +20,21 @@ _ADVICE = {
     "RC4": "RC4 has a biased keystream; use AES-256 or ChaCha20.",
     "RC2": "RC2 is a weak legacy cipher; use AES-256.",
 }
+
+# PyCryptodome: Crypto.Cipher.DES.new(...), also under the Cryptodome name.
+_PYTHON_CALLS = {
+    f"{package}.Cipher.{module}.new": label
+    for package in ("Crypto", "Cryptodome")
+    for module, label in (
+        ("DES", "DES"),
+        ("DES3", "3DES"),
+        ("ARC4", "RC4"),
+        ("ARC2", "RC2"),
+    )
+}
+_ALGORITHMS = "cryptography.hazmat.primitives.ciphers.algorithms."
+_PYTHON_CALLS[_ALGORITHMS + "TripleDES"] = "3DES"
+_PYTHON_CALLS[_ALGORITHMS + "ARC4"] = "RC4"
 
 
 def _label(name: str) -> str:
@@ -68,3 +84,11 @@ class LegacyCipher(Rule):
                 yield self.finding(
                     _ADVICE[label], path, command.line, command.source
                 )
+
+    def check_python(
+        self, path: str, calls: Sequence[PyCall]
+    ) -> Iterator[Finding]:
+        for call in calls:
+            label = _PYTHON_CALLS.get(call.name)
+            if label is not None:
+                yield self.finding(_ADVICE[label], path, call.line, call.source)

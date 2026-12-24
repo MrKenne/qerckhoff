@@ -5,6 +5,7 @@ from collections.abc import Iterable, Sequence
 
 from qerckhoff.core.finding import Finding
 from qerckhoff.core.severity import Severity
+from qerckhoff.frontends.python import PyCall
 from qerckhoff.frontends.shell import ShellCommand
 
 
@@ -23,6 +24,12 @@ class Rule(ABC):
         self, path: str, commands: Sequence[ShellCommand]
     ) -> Iterable[Finding]:
         """Look at one script's commands and yield a Finding per problem."""
+
+    def check_python(
+        self, path: str, calls: Sequence[PyCall]
+    ) -> Iterable[Finding]:
+        """Look at the calls in one Python file; the default finds nothing."""
+        return ()
 
     def finding(
         self, message: str, path: str, line: int, snippet: str = ""

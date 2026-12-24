@@ -1,36 +1,28 @@
-"""Find the shell scripts inside a folder."""
+"""Find the files that a folder scan should look at."""
 
 import os
 from pathlib import Path
 
-SCRIPT_SUFFIXES = frozenset({".sh", ".bash"})
-SKIPPED_FOLDERS = frozenset(
-    {
-        ".git",
-        ".venv",
-        "venv",
-        "node_modules",
-        "__pycache__",
-        ".pytest_cache",
-        ".ruff_cache",
-        ".mypy_cache",
-        ".tox",
-    }
-)
+SCRIPT_SUFFIXES = {".sh", ".bash", ".py"}
+SKIP_DIRS = {
+    ".git",
+    ".venv",
+    "venv",
+    "node_modules",
+    "__pycache__",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".mypy_cache",
+    ".tox",
+}
 
 
-def find_scripts(root: Path) -> list[Path]:
-    """Every shell script under `root`, in a stable (sorted) order.
-
-    Folders named in SKIPPED_FOLDERS are not entered. Symbolic links to
-    folders are not followed.
-    """
+def find_scripts(root: str | Path) -> list[Path]:
+    """Every script below `root`, sorted, skipping tool and cache folders."""
     found: list[Path] = []
-    for folder, subfolders, filenames in os.walk(root):
-        subfolders[:] = sorted(
-            name for name in subfolders if name not in SKIPPED_FOLDERS
-        )
-        for name in sorted(filenames):
+    for folder, dirs, files in os.walk(root):
+        dirs[:] = [name for name in dirs if name not in SKIP_DIRS]
+        for name in files:
             if Path(name).suffix.lower() in SCRIPT_SUFFIXES:
                 found.append(Path(folder) / name)
-    return found
+    return sorted(found)

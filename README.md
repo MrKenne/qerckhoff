@@ -28,6 +28,7 @@ keys, IVs, and padding.
 - Day 9: rules QK002 (static IV) and QK003 (hardcoded key or password)
 - Day 10: rules QK004 (no salt) and QK005 (`enc` without `-pbkdf2`)
 - Day 11: rules QK006 (MD5/SHA-1) and QK009 (DES/3DES/RC4)
+- Day 12: Python front-end (`ast`); QK006 and QK009 now read Python code too
 
 ## Safety
 
