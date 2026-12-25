@@ -1,56 +1,83 @@
-"""Command-line entry point for Qerckhoff."""
+"""Command-line entry point."""
 
 import argparse
 import sys
-from typing import Optional, Sequence
+from pathlib import Path
 
 from qerckhoff import __version__
-from qerckhoff.commands import run_scan
+from qerckhoff.commands import EXIT_ERROR, FORMATS, run_scan
 from qerckhoff.core.severity import Severity
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="qerckhoff",
-        description=(
-            "Qerckhoff: an educational cryptography scanner and learning lab. "
-            "Not an audited security tool."
-        ),
+        description="Educational static analyzer for cryptographic misuse.",
     )
     parser.add_argument(
-        "--version",
-        action="version",
-        version=f"qerckhoff {__version__}",
+        "--version", action="version", version=f"qerckhoff {__version__}"
     )
-    subparsers = parser.add_subparsers(dest="command", metavar="<command>")
-    scan = subparsers.add_parser(
-        "scan", help="scan shell scripts for cryptographic misuse"
-    )
-    scan.add_argument("path", help="a script, or a folder of scripts")
+    commands = parser.add_subparsers(dest="command")
+
+    scan = commands.add_parser("scan", help="scan a script or a folder")
+    scan.add_argument("path", help="a script, or a folder to search")
     scan.add_argument(
         "--fail-on",
-        default="info",
         type=str.lower,
-        choices=[severity.label for severity in Severity],
-        metavar="LEVEL",
-        help=(
-            "exit with 1 only if a finding is at least this severe "
-            "(info, low, medium, high, critical; default: info, "
-            "so any finding fails)"
-        ),
+        choices=[level.name.lower() for level in Severity],
+        default="info",
+        help="exit with 1 when a finding has at least this severity",
+    )
+    scan.add_argument(
+        "--format",
+        dest="output_format",
+        type=str.lower,
+        choices=FORMATS,
+        default="text",
+        help="report format (default: text)",
+    )
+    scan.add_argument(
+        "-o",
+        "--output",
+        metavar="FILE",
+        help="write the report to FILE instead of printing it",
     )
     return parser
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def _write_report(report: str, destination: str) -> str | None:
+    """Write the report to a file; return an error message on failure."""
+    target = Path(destination)
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(report + "\n", encoding="utf-8", newline="\n")
+    except OSError as exc:
+        return f"error: cannot write {destination}: {exc}"
+    return None
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.command == "scan":
-        result = run_scan(args.path, Severity.from_name(args.fail_on))
-        if result.report:
+    if args.command is None:
+        parser.print_help()
+        return 0
+
+    result = run_scan(
+        args.path, Severity.from_name(args.fail_on), args.output_format
+    )
+    for error in result.errors:
+        print(error, file=sys.stderr)
+
+    exit_code = result.exit_code
+    if result.report:
+        if args.output:
+            problem = _write_report(result.report, args.output)
+            if problem is None:
+                print(f"Report written to {args.output}")
+            else:
+                print(problem, file=sys.stderr)
+                exit_code = EXIT_ERROR
+        else:
             print(result.report)
-        for message in result.errors:
-            print(message, file=sys.stderr)
-        return result.exit_code
-    parser.print_help()
-    return 0
+    return exit_code

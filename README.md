@@ -29,6 +29,7 @@ keys, IVs, and padding.
 - Day 10: rules QK004 (no salt) and QK005 (`enc` without `-pbkdf2`)
 - Day 11: rules QK006 (MD5/SHA-1) and QK009 (DES/3DES/RC4)
 - Day 12: Python front-end (`ast`); QK006 and QK009 now read Python code too
+- Day 13: JSON output (`--format json`) and report files (`-o FILE`)
 
 ## Safety
 
@@ -37,3 +38,13 @@ It cannot guarantee that code is secure or post-quantum ready.
 See [ETHICS.md](ETHICS.md).
 
 Follow the build in [the development log](docs/devlog/).
+
+## JSON output
+
+Machine-readable output for CI and other tools:
+
+    qerckhoff scan corpus\vulnerable --format json
+    qerckhoff scan corpus\vulnerable --format json -o report.json
+
+The JSON has `schema_version`, `tool`, `summary` and `findings`. The exit
+code works as before, so `--fail-on high` still gates a pipeline.
