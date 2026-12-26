@@ -7,6 +7,7 @@ from pathlib import Path
 from qerckhoff import __version__
 from qerckhoff.commands import EXIT_ERROR, FORMATS, run_scan
 from qerckhoff.core.severity import Severity
+from qerckhoff.explain import run_explain
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -42,6 +43,16 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="write the report to FILE instead of printing it",
     )
+
+    explain = commands.add_parser(
+        "explain", help="explain a rule in plain language"
+    )
+    explain.add_argument(
+        "rule_id",
+        nargs="?",
+        metavar="RULE_ID",
+        help="for example QK001; leave it out to list all rules",
+    )
     return parser
 
 
@@ -62,6 +73,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.command is None:
         parser.print_help()
         return 0
+
+    if args.command == "explain":
+        explained = run_explain(args.rule_id)
+        for error in explained.errors:
+            print(error, file=sys.stderr)
+        if explained.report:
+            print(explained.report)
+        return explained.exit_code
 
     result = run_scan(
         args.path, Severity.from_name(args.fail_on), args.output_format
