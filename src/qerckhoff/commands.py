@@ -7,6 +7,7 @@ from qerckhoff.core.finding import Finding
 from qerckhoff.core.severity import Severity
 from qerckhoff.discovery import find_scripts
 from qerckhoff.reporters.json_report import format_json
+from qerckhoff.reporters.sarif import format_sarif
 from qerckhoff.reporters.text import format_text
 from qerckhoff.scanner import scan_file
 
@@ -14,7 +15,7 @@ EXIT_CLEAN = 0
 EXIT_FINDINGS = 1
 EXIT_ERROR = 2
 
-FORMATS = ("text", "json")
+FORMATS = ("text", "json", "sarif")
 
 
 @dataclass(frozen=True)
@@ -48,6 +49,8 @@ def run_scan(
 
     if output_format == "json":
         report = format_json(findings, len(files) - len(errors))
+    elif output_format == "sarif":
+        report = format_sarif(findings)
     else:
         report = format_text(findings)
 
