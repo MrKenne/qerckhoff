@@ -31,6 +31,14 @@ class Rule(ABC):
         """Look at the calls in one Python file; the default finds nothing."""
         return ()
 
+    def check_source(self, path: str, text: str) -> Iterable[Finding]:
+        """Look at the raw text of a file; the default finds nothing.
+
+        For checks that need what the parsers throw away, such as the
+        shell variable RANDOM inside an arithmetic expression.
+        """
+        return ()
+
     def finding(
         self, message: str, path: str, line: int, snippet: str = ""
     ) -> Finding:

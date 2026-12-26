@@ -68,13 +68,16 @@ def test_scan_folder_flags_vulnerable_corpus_and_clears_fixed(capsys):
     out = capsys.readouterr().out
     assert code == 1
     assert sorted(set(re.findall(r"QK\d{3}", out))) == [
-        "QK001", "QK002", "QK003", "QK004", "QK005", "QK006", "QK009",
+        "QK001", "QK002", "QK003", "QK004", "QK005",
+        "QK006", "QK007", "QK008", "QK009",
     ]  # fmt: skip
     assert "QK003 [critical]" in out
     assert "QK004 [medium]" in out
     assert "QK005 [medium]" in out
     assert "QK006 [medium]" in out
     assert "QK009 [high]" in out
+    assert "QK007 [medium]" in out
+    assert "QK008 [high]" in out
     assert int(re.findall(r"(\d+) findings", out)[-1]) >= 7
 
     code = main(["scan", str(corpus / "fixed")])

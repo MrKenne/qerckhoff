@@ -206,7 +206,11 @@ _DOCS = (
         note=(
             "Use an authenticated mode such as AES-GCM or "
             "ChaCha20-Poly1305, or add a MAC (encrypt-then-MAC). The "
-            "openssl enc tool has no authenticated mode, so use a library."
+            "openssl enc tool has no authenticated mode, so use a library. "
+            "Qerckhoff reports CTR, CFB and OFB in openssl enc (plain CBC is "
+            "not reported there) and stays quiet when the file also computes a "
+            "MAC. In Python it reports the cryptography modes CBC, CTR, CFB "
+            "and OFB unless the file also uses an AEAD cipher or hmac."
         ),
         corpus_file="qk007_unauth_mode.sh",
     ),
@@ -230,7 +234,9 @@ _DOCS = (
         note=(
             "Use the operating system's cryptographic generator: openssl "
             "rand in the shell, secrets or os.urandom in Python, "
-            "getrandom() in C."
+            "getrandom() in C. Qerckhoff only reports $RANDOM and Python random "
+            "calls on a line that also names a key, iv, salt, nonce, token, "
+            "secret or password."
         ),
         corpus_file="qk008_insecure_rng.sh",
         language="py",

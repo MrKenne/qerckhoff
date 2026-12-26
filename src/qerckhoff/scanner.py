@@ -15,7 +15,10 @@ def _rules():
 
 
 def scan_text(path: str, text: str) -> list[Finding]:
-    """Scan source text. A `.py` path is read as Python, anything else as shell."""
+    """Scan source text. A `.py` path is read as Python, anything else as shell.
+
+    Every rule also gets the raw text through check_source().
+    """
     findings: list[Finding] = []
     if Path(path).suffix.lower() == ".py":
         calls = parse_python(text)
@@ -25,6 +28,8 @@ def scan_text(path: str, text: str) -> list[Finding]:
         commands = parse_shell(text)
         for rule in _rules():
             findings.extend(rule.check(path, commands))
+    for rule in _rules():
+        findings.extend(rule.check_source(path, text))
     return sorted(findings, key=lambda finding: (finding.line, finding.rule_id))
 
 

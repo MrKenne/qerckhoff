@@ -18,9 +18,9 @@ def target_of(path: Path) -> str:
     raise AssertionError(f"{path.name} has no qerckhoff-target header")
 
 
-def test_python_corpus_has_two_pairs():
+def test_python_corpus_has_four_pairs():
     assert [p.name for p in VULNERABLE] == [p.name for p in FIXED]
-    assert len(VULNERABLE) == 2
+    assert len(VULNERABLE) == 4
 
 
 @pytest.mark.parametrize("path", VULNERABLE, ids=lambda p: p.name)
