@@ -7,7 +7,7 @@ name = "qerckhoff"
 version = "0.0.1"
 description = "Educational cryptography scanner and learning lab"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "MrKenne" }]
 dependencies = []
 
@@ -25,7 +25,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
