@@ -30,6 +30,11 @@ keys, IVs, and padding.
 - Day 11: rules QK006 (MD5/SHA-1) and QK009 (DES/3DES/RC4)
 - Day 12: Python front-end (`ast`); QK006 and QK009 now read Python code too
 - Day 13: JSON output (`--format json`) and report files (`-o FILE`)
+- Day 14: `qerckhoff explain` describes a rule in plain language
+- Day 15: rules QK007 (unauthenticated modes) and QK008 (insecure random numbers)
+- Day 16: `--format sarif` for GitHub code scanning'
+- Day 17: lightweight C front-end (QK001, QK006, QK007, QK008 and QK009 read `.c` and `.h` files)
+- Day 18: `.qerckhoff.toml` settings and inline `qerckhoff: ignore` suppressions
 
 ## Safety
 
