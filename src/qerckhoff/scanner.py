@@ -5,8 +5,10 @@ from pathlib import Path
 from qerckhoff import rules  # noqa: F401  (importing registers the rules)
 from qerckhoff.core.finding import Finding
 from qerckhoff.core.registry import registry
+from qerckhoff.frontends.c import C_SUFFIXES, parse_c
 from qerckhoff.frontends.python import parse_python
 from qerckhoff.frontends.shell import parse_shell
+from qerckhoff.rules.c_checks import check_c
 
 
 def _rules():
@@ -15,15 +17,21 @@ def _rules():
 
 
 def scan_text(path: str, text: str) -> list[Finding]:
-    """Scan source text. A `.py` path is read as Python, anything else as shell.
+    """Scan source text.
 
+    A `.py` path is read as Python, `.c` and `.h` as C, anything else as shell.
     Every rule also gets the raw text through check_source().
     """
     findings: list[Finding] = []
-    if Path(path).suffix.lower() == ".py":
+    suffix = Path(path).suffix.lower()
+    if suffix == ".py":
         calls = parse_python(text)
         for rule in _rules():
             findings.extend(rule.check_python(path, calls))
+    elif suffix in C_SUFFIXES:
+        c_calls = parse_c(text)
+        for rule in _rules():
+            findings.extend(check_c(rule, path, c_calls))
     else:
         commands = parse_shell(text)
         for rule in _rules():

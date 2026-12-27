@@ -3,7 +3,7 @@
 import os
 from pathlib import Path
 
-SCRIPT_SUFFIXES = {".sh", ".bash", ".py"}
+SCRIPT_SUFFIXES = {".sh", ".bash", ".py", ".c", ".h"}
 SKIP_DIRS = {
     ".git",
     ".venv",

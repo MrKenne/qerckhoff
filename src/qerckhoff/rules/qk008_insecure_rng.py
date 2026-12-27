@@ -8,6 +8,7 @@ from qerckhoff.core.finding import Finding
 from qerckhoff.core.registry import registry
 from qerckhoff.core.rule import Rule
 from qerckhoff.core.severity import Severity
+from qerckhoff.frontends.c import C_SUFFIXES, parse_c
 from qerckhoff.frontends.python import parse_python
 from qerckhoff.frontends.shell import ShellCommand
 
@@ -33,6 +34,9 @@ _FUNCTIONS = (
     "randbytes",
 )
 _PYTHON_CALLS = {f"random.{name}" for name in _FUNCTIONS}
+_C_CALLS = frozenset(
+    {"rand", "random", "rand_r", "drand48", "lrand48", "mrand48"}
+)
 
 _SHELL_MESSAGE = (
     "$RANDOM is a simple generator and its output can be predicted; "
@@ -44,6 +48,13 @@ def _python_message(name: str) -> str:
     return (
         f"{name}() is predictable and not made for secrets; "
         "use the secrets module or os.urandom()."
+    )
+
+
+def _c_message(name: str) -> str:
+    return (
+        f"{name}() is predictable and not made for secrets; "
+        "use RAND_bytes() or getrandom()."
     )
 
 
@@ -62,8 +73,11 @@ class InsecureRng(Rule):
 
     def check_source(self, path: str, text: str) -> Iterator[Finding]:
         lines = text.split("\n")
-        if Path(path).suffix.lower() == ".py":
+        suffix = Path(path).suffix.lower()
+        if suffix == ".py":
             yield from self._python(path, text, lines)
+        elif suffix in C_SUFFIXES:
+            yield from self._c(path, text, lines)
         else:
             yield from self._shell(path, lines)
 
@@ -90,3 +104,14 @@ class InsecureRng(Rule):
             yield self.finding(
                 _python_message(call.name), path, call.line, line.strip()
             )
+
+    def _c(self, path: str, text: str, lines: list[str]) -> Iterator[Finding]:
+        reported: set[int] = set()
+        for call in parse_c(text):
+            if call.name not in _C_CALLS or call.line in reported:
+                continue
+            line = lines[call.line - 1]
+            if not _SECRET_WORD.search(line):
+                continue
+            reported.add(call.line)
+            yield self.finding(_c_message(call.name), path, call.line, line.strip())
