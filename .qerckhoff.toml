@@ -1,0 +1,5 @@
+# Qerckhoff settings for this repository. They apply when you scan this folder.
+[scan]
+# lab/ and corpus/ hold deliberately insecure teaching samples, and tests/
+# holds code that contains those samples as strings.
+exclude = ["lab", "corpus", "tests"]

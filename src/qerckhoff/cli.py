@@ -43,6 +43,17 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="write the report to FILE instead of printing it",
     )
+    settings = scan.add_mutually_exclusive_group()
+    settings.add_argument(
+        "--config",
+        metavar="FILE",
+        help="read settings from FILE instead of <folder>/.qerckhoff.toml",
+    )
+    settings.add_argument(
+        "--no-config",
+        action="store_true",
+        help="ignore any .qerckhoff.toml",
+    )
 
     explain = commands.add_parser(
         "explain", help="explain a rule in plain language"
@@ -73,7 +84,6 @@ def main(argv: list[str] | None = None) -> int:
     if args.command is None:
         parser.print_help()
         return 0
-
     if args.command == "explain":
         explained = run_explain(args.rule_id)
         for error in explained.errors:
@@ -83,11 +93,16 @@ def main(argv: list[str] | None = None) -> int:
         return explained.exit_code
 
     result = run_scan(
-        args.path, Severity.from_name(args.fail_on), args.output_format
+        args.path,
+        Severity.from_name(args.fail_on),
+        args.output_format,
+        args.config,
+        not args.no_config,
     )
+    for note in result.notes:
+        print(note, file=sys.stderr)
     for error in result.errors:
         print(error, file=sys.stderr)
-
     exit_code = result.exit_code
     if result.report:
         if args.output:
