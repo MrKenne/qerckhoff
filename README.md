@@ -35,6 +35,7 @@ keys, IVs, and padding.
 - Day 16: `--format sarif` for GitHub code scanning'
 - Day 17: lightweight C front-end (QK001, QK006, QK007, QK008 and QK009 read `.c` and `.h` files)
 - Day 18: `.qerckhoff.toml` settings and inline `qerckhoff: ignore` suppressions
+- Day 19: `qerckhoff inventory` lists the cryptography in use and marks quantum-vulnerable algorithms (QK010)
 
 ## Safety
 
@@ -53,3 +54,24 @@ Machine-readable output for CI and other tools:
 
 The JSON has `schema_version`, `tool`, `summary` and `findings`. The exit
 code works as before, so `--fail-on high` still gates a pipeline.
+
+## Inventory
+
+`qerckhoff inventory` lists the cryptography a codebase uses instead of
+judging it. It reads shell, Python and C files, like `scan`.
+
+    qerckhoff inventory src
+    qerckhoff inventory . --format json -o inventory.json
+
+Every algorithm gets a status:
+
+- **Quantum-vulnerable (QK010):** RSA, DSA, DH, elliptic curves, Ed25519,
+  X25519. Shor's algorithm breaks them on a large quantum computer.
+- **Already broken:** MD5, SHA-1, DES, 3DES, RC4, RC2.
+- **Reduced margin:** AES-128 (Grover's algorithm halves the key length).
+- **Key size not visible:** a bare `AES` call in Python or C.
+- **No known problem:** AES-192/256, ChaCha20, SHA-2, SHA-3.
+
+QK010 is informational, so it appears only in the inventory. `scan` does not
+report it, because RSA is fine to use today and should not fail a build.
+The `exclude` setting of `.qerckhoff.toml` applies to the inventory too.

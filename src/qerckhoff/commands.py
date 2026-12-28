@@ -27,7 +27,7 @@ class ScanResult:
     notes: tuple[str, ...] = ()
 
 
-def _load_config(
+def load_settings(
     root: Path, config_path: str | None, use_config: bool
 ) -> tuple[Config, Path | None]:
     """Pick the settings file: --config wins, then <folder>/.qerckhoff.toml."""
@@ -51,7 +51,7 @@ def run_scan(
     if not root.exists():
         return ScanResult("", (f"error: {target} does not exist",), EXIT_ERROR)
     try:
-        config, used = _load_config(root, config_path, use_config)
+        config, used = load_settings(root, config_path, use_config)
     except ConfigError as exc:
         return ScanResult("", (f"error: {exc}",), EXIT_ERROR)
     notes = (f"note: using {used.as_posix()}",) if used else ()

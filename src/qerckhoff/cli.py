@@ -5,9 +5,41 @@ import sys
 from pathlib import Path
 
 from qerckhoff import __version__
-from qerckhoff.commands import EXIT_ERROR, FORMATS, run_scan
+from qerckhoff.commands import EXIT_ERROR, FORMATS, ScanResult, run_scan
 from qerckhoff.core.severity import Severity
 from qerckhoff.explain import run_explain
+from qerckhoff.inventory_command import INVENTORY_FORMATS, run_inventory
+
+
+def _add_output_options(parser: argparse.ArgumentParser, formats) -> None:
+    parser.add_argument(
+        "--format",
+        dest="output_format",
+        type=str.lower,
+        choices=formats,
+        default="text",
+        help="report format (default: text)",
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        metavar="FILE",
+        help="write the report to FILE instead of printing it",
+    )
+
+
+def _add_settings_options(parser: argparse.ArgumentParser) -> None:
+    settings = parser.add_mutually_exclusive_group()
+    settings.add_argument(
+        "--config",
+        metavar="FILE",
+        help="read settings from FILE instead of <folder>/.qerckhoff.toml",
+    )
+    settings.add_argument(
+        "--no-config",
+        action="store_true",
+        help="ignore any .qerckhoff.toml",
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -29,31 +61,15 @@ def build_parser() -> argparse.ArgumentParser:
         default="info",
         help="exit with 1 when a finding has at least this severity",
     )
-    scan.add_argument(
-        "--format",
-        dest="output_format",
-        type=str.lower,
-        choices=FORMATS,
-        default="text",
-        help="report format (default: text)",
+    _add_output_options(scan, FORMATS)
+    _add_settings_options(scan)
+
+    inventory = commands.add_parser(
+        "inventory", help="list the cryptography a script or folder uses"
     )
-    scan.add_argument(
-        "-o",
-        "--output",
-        metavar="FILE",
-        help="write the report to FILE instead of printing it",
-    )
-    settings = scan.add_mutually_exclusive_group()
-    settings.add_argument(
-        "--config",
-        metavar="FILE",
-        help="read settings from FILE instead of <folder>/.qerckhoff.toml",
-    )
-    settings.add_argument(
-        "--no-config",
-        action="store_true",
-        help="ignore any .qerckhoff.toml",
-    )
+    inventory.add_argument("path", help="a script, or a folder to search")
+    _add_output_options(inventory, INVENTORY_FORMATS)
+    _add_settings_options(inventory)
 
     explain = commands.add_parser(
         "explain", help="explain a rule in plain language"
@@ -78,6 +94,26 @@ def _write_report(report: str, destination: str) -> str | None:
     return None
 
 
+def _emit(result: ScanResult, output: str | None) -> int:
+    """Print notes, errors and the report; return the exit code."""
+    for note in result.notes:
+        print(note, file=sys.stderr)
+    for error in result.errors:
+        print(error, file=sys.stderr)
+    exit_code = result.exit_code
+    if result.report:
+        if output:
+            problem = _write_report(result.report, output)
+            if problem is None:
+                print(f"Report written to {output}")
+            else:
+                print(problem, file=sys.stderr)
+                exit_code = EXIT_ERROR
+        else:
+            print(result.report)
+    return exit_code
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -91,27 +127,16 @@ def main(argv: list[str] | None = None) -> int:
         if explained.report:
             print(explained.report)
         return explained.exit_code
-
-    result = run_scan(
-        args.path,
-        Severity.from_name(args.fail_on),
-        args.output_format,
-        args.config,
-        not args.no_config,
-    )
-    for note in result.notes:
-        print(note, file=sys.stderr)
-    for error in result.errors:
-        print(error, file=sys.stderr)
-    exit_code = result.exit_code
-    if result.report:
-        if args.output:
-            problem = _write_report(result.report, args.output)
-            if problem is None:
-                print(f"Report written to {args.output}")
-            else:
-                print(problem, file=sys.stderr)
-                exit_code = EXIT_ERROR
-        else:
-            print(result.report)
-    return exit_code
+    if args.command == "inventory":
+        result = run_inventory(
+            args.path, args.output_format, args.config, not args.no_config
+        )
+    else:
+        result = run_scan(
+            args.path,
+            Severity.from_name(args.fail_on),
+            args.output_format,
+            args.config,
+            not args.no_config,
+        )
+    return _emit(result, args.output)
