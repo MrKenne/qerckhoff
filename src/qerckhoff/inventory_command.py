@@ -11,10 +11,10 @@ from qerckhoff.reporters.inventory_report import (
     format_inventory_text,
 )
 
-INVENTORY_FORMATS = ("text", "json")
+INVENTORY_FORMATS = ("text", "json", "cbom")
 
 
-def run_inventory(
+def _run_inventory(
     target: str,
     output_format: str = "text",
     config_path: str | None = None,
@@ -51,3 +51,34 @@ def run_inventory(
         report = format_inventory_text(inventory)
     exit_code = EXIT_ERROR if errors else EXIT_CLEAN
     return ScanResult(report, tuple(errors), exit_code, notes)
+
+
+def run_inventory(
+    target, output_format="text", config_path=None, use_config=True
+) -> ScanResult:
+    """Run the inventory. The ``cbom`` format converts the JSON report."""
+    if output_format != "cbom":
+        return _run_inventory(
+            target,
+            output_format=output_format,
+            config_path=config_path,
+            use_config=use_config,
+        )
+
+    from qerckhoff.cbom import convert_report
+
+    result = _run_inventory(
+        target,
+        output_format="json",
+        config_path=config_path,
+        use_config=use_config,
+    )
+    converted = convert_report(result.report)
+    if converted is None:
+        return result
+    return ScanResult(
+        report=converted,
+        errors=result.errors,
+        exit_code=result.exit_code,
+        notes=result.notes,
+    )

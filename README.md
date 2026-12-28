@@ -36,6 +36,7 @@ keys, IVs, and padding.
 - Day 17: lightweight C front-end (QK001, QK006, QK007, QK008 and QK009 read `.c` and `.h` files)
 - Day 18: `.qerckhoff.toml` settings and inline `qerckhoff: ignore` suppressions
 - Day 19: `qerckhoff inventory` lists the cryptography in use and marks quantum-vulnerable algorithms (QK010)
+- Day 20: `qerckhoff inventory --format cbom` exports a CBOM-style (CycloneDX 1.6 shape) bill of materials
 
 ## Safety
 
@@ -75,3 +76,23 @@ Every algorithm gets a status:
 QK010 is informational, so it appears only in the inventory. `scan` does not
 report it, because RSA is fine to use today and should not fail a build.
 The `exclude` setting of `.qerckhoff.toml` applies to the inventory too.
+
+## CBOM export
+
+`qerckhoff inventory <path> --format cbom` writes the inventory as a
+CBOM-style JSON document (Cryptography Bill of Materials). It has the shape
+of a CycloneDX 1.6 CBOM: one `cryptographic-asset` component per algorithm,
+the file and line of every use as `evidence.occurrences`, and
+`qerckhoff:status`, `qerckhoff:uses` and `qerckhoff:rule-id` properties.
+
+```
+qerckhoff inventory corpus\vulnerable --format cbom -o cbom.json
+```
+
+Public-key and already-broken algorithms get `nistQuantumSecurityLevel` 0.
+AES-128, AES-192 and AES-256 get levels 1, 3 and 5.
+
+Limits: the file is CBOM-style and has not been validated against the
+official CycloneDX schema. Key sizes are not read, so there is no classical
+security level. Certificates and protocols are not covered yet. There is no
+timestamp or serial number, so the same input always gives the same file.
