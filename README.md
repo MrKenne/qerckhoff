@@ -38,6 +38,7 @@ keys, IVs, and padding.
 - Day 19: `qerckhoff inventory` lists the cryptography in use and marks quantum-vulnerable algorithms (QK010)
 - Day 20: `qerckhoff inventory --format cbom` exports a CBOM-style (CycloneDX 1.6 shape) bill of materials
 - Day 21: `qerckhoff report` prints a Quantum Readiness Report with a verdict and an action plan (release 0.3.0)
+- Day 22: `qerckhoff tls HOST` checks the protocol versions, cipher and certificate of a server
 
 ## Safety
 
@@ -123,3 +124,34 @@ Limits: the percentage is a count of uses, not a risk score. The report only
 knows what `inventory` can see in source files: no key sizes, certificates or
 running services. The replacement advice follows the NIST post-quantum
 standards as I know them and should be checked against the current documents.
+
+## TLS check
+
+`qerckhoff tls HOST` connects to a server, completes the TLS handshake and
+reports what it negotiated: protocol version, cipher, certificate details,
+and which TLS versions the server accepts. It sends no application data.
+
+```
+qerckhoff tls example.com
+qerckhoff tls example.com:8443 --format json -o tls.json
+qerckhoff tls example.com --fail-on high --timeout 10
+```
+
+`HOST` can be a name, `host:port` or an `https://` URL. Checks (not part of
+`scan`, so they are not in `explain` or SARIF):
+
+- TLS001 (high): certificate not trusted, with the reason
+- TLS002 (medium, or high if expired): certificate expires within 30 days
+- TLS003 (high): TLS 1.0 or 1.1 accepted (deprecated by RFC 8996)
+- TLS004 (low): TLS 1.3 not supported
+- TLS005 (high): weak negotiated cipher
+
+Exit codes: 0 clean, 1 a finding at or above `--fail-on` (default `info`),
+2 the server could not be reached or the target is not valid.
+
+Only test servers you own or that are meant for testing.
+
+Limits: for an untrusted certificate Python gives no subject or expiry date.
+A protocol shown as "not tested" means this machine's OpenSSL could not try
+it, not that the server refuses it. Key exchange groups (post-quantum
+hybrids) are not detected yet. No revocation, chain or key-size checks.

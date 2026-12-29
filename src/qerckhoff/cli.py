@@ -10,6 +10,7 @@ from qerckhoff.core.severity import Severity
 from qerckhoff.explain import run_explain
 from qerckhoff.inventory_command import INVENTORY_FORMATS, run_inventory
 from qerckhoff.report_command import add_report_parser, run_report_cli
+from qerckhoff.tls_command import add_tls_parser, run_tls_cli
 
 
 def _add_output_options(parser: argparse.ArgumentParser, formats) -> None:
@@ -65,6 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_output_options(scan, FORMATS)
     _add_settings_options(scan)
 
+    add_tls_parser(commands)
     add_report_parser(commands)
     inventory = commands.add_parser(
         "inventory", help="list the cryptography a script or folder uses"
@@ -121,6 +123,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if getattr(args, "report_command", False):
         return run_report_cli(args)
+    if getattr(args, "tls_command", False):
+        return run_tls_cli(args)
     if args.command is None:
         parser.print_help()
         return 0
