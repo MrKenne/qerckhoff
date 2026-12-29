@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qerckhoff"
-version = "0.0.1"
+version = "0.3.0"
 description = "Educational cryptography scanner and learning lab"
 readme = "README.md"
 requires-python = ">=3.11"

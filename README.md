@@ -37,6 +37,7 @@ keys, IVs, and padding.
 - Day 18: `.qerckhoff.toml` settings and inline `qerckhoff: ignore` suppressions
 - Day 19: `qerckhoff inventory` lists the cryptography in use and marks quantum-vulnerable algorithms (QK010)
 - Day 20: `qerckhoff inventory --format cbom` exports a CBOM-style (CycloneDX 1.6 shape) bill of materials
+- Day 21: `qerckhoff report` prints a Quantum Readiness Report with a verdict and an action plan (release 0.3.0)
 
 ## Safety
 
@@ -96,3 +97,29 @@ Limits: the file is CBOM-style and has not been validated against the
 official CycloneDX schema. Key sizes are not read, so there is no classical
 security level. Certificates and protocols are not covered yet. There is no
 timestamp or serial number, so the same input always gives the same file.
+
+## Quantum readiness report
+
+`qerckhoff report <path>` turns the inventory into a Quantum Readiness
+Report: a verdict, the number of uses per status, and an action plan that
+puts the most urgent algorithms first and names a replacement (for example
+ML-KEM and ML-DSA for public-key crypto, AES-256 for weak symmetric ciphers).
+
+```
+qerckhoff report corpus\vulnerable
+qerckhoff report . --format markdown -o readiness.md
+qerckhoff report . --fail-under 80
+```
+
+Formats: `text` (default), `markdown` and `json`. `--fail-under PERCENT`
+exits 1 when fewer than PERCENT of the cryptographic uses are rated ok, so
+it can gate a CI job. It is ignored when no cryptography is found.
+
+Verdicts: Not ready (something is already broken or quantum-vulnerable),
+Needs review (reduced margin or unknown key size), Ready, and No
+cryptography found.
+
+Limits: the percentage is a count of uses, not a risk score. The report only
+knows what `inventory` can see in source files: no key sizes, certificates or
+running services. The replacement advice follows the NIST post-quantum
+standards as I know them and should be checked against the current documents.
