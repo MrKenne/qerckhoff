@@ -7,11 +7,18 @@ import json
 from qerckhoff import __version__
 from qerckhoff.core.severity import Severity
 from qerckhoff.tls_assess import days_left, format_date
+from qerckhoff.tls_groups import GROUP_KINDS
 from qerckhoff.tls_probe import TlsInfo
 
 SCHEMA_VERSION = 1
 MAX_NAMES = 5
 PROTOCOL_TEXT = {"yes": "accepted", "no": "not accepted", "untested": "not tested"}
+STATE_TEXT = {"yes": "supported", "no": "not supported", "unknown": "unknown"}
+KIND_TEXT = {
+    "hybrid": "post-quantum hybrid",
+    "draft": "post-quantum, draft name",
+    "classical": "classical",
+}
 
 
 def _ascii(text) -> str:
@@ -57,6 +64,11 @@ def format_tls_text(info: TlsInfo, findings, now: float) -> str:
         lines += ["", "Protocol support:"]
         for label, state in info.protocols.items():
             lines.append(f"  {label}: {PROTOCOL_TEXT.get(state, state)}")
+    if info.groups:
+        lines += ["", "Key exchange groups:"]
+        for name, state in info.groups.items():
+            kind = KIND_TEXT.get(GROUP_KINDS.get(name, ""), "other")
+            lines.append(f"  {name} ({kind}): {STATE_TEXT.get(state, state)}")
     lines += ["", "Findings:"]
     if not findings:
         lines.append("  No findings.")
@@ -88,6 +100,7 @@ def build_tls_report(info: TlsInfo, findings) -> dict:
             "names": list(info.names),
         },
         "protocols": dict(info.protocols),
+        "key_exchange_groups": dict(info.groups),
         "summary": {
             "findings": len(findings),
             "by_severity": _counts(findings),

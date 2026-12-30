@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from qerckhoff.core.severity import Severity
+from qerckhoff.tls_groups import PQ_NAMES
 from qerckhoff.tls_probe import LEGACY, TlsInfo
 
 EXPIRY_WARNING_DAYS = 30
@@ -47,6 +48,13 @@ def _weak_cipher(info: TlsInfo) -> bool:
     return info.bits is not None and info.bits < MIN_CIPHER_BITS
 
 
+def _no_post_quantum(info: TlsInfo) -> bool:
+    """True only if every post-quantum group was tried and refused."""
+    if not info.groups:
+        return False
+    return all(info.groups.get(name) == "no" for name in PQ_NAMES)
+
+
 def assess(info: TlsInfo, now: float) -> list[TlsFinding]:
     """Return the findings for ``info``, most severe first."""
     findings = []
@@ -74,5 +82,11 @@ def assess(info: TlsInfo, now: float) -> list[TlsFinding]:
     if _weak_cipher(info):
         message = f"Negotiated cipher {info.cipher} is weak"
         findings.append(TlsFinding("TLS005", Severity.HIGH, message))
+    if _no_post_quantum(info):
+        message = (
+            "No post-quantum key exchange group is supported "
+            "(X25519MLKEM768 and the other hybrid groups were refused)"
+        )
+        findings.append(TlsFinding("TLS006", Severity.INFO, message))
     findings.sort(key=lambda item: (-int(item.severity), item.check_id))
     return findings

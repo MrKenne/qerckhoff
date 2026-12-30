@@ -11,6 +11,8 @@ import ssl
 import warnings
 from dataclasses import dataclass, field
 
+from qerckhoff.tls_groups import probe_groups
+
 # (label shown to the user, name of the ssl.TLSVersion member)
 PROTOCOLS = (
     ("TLS 1.0", "TLSv1"),
@@ -40,6 +42,7 @@ class TlsInfo:
     not_after: float | None = None
     names: tuple[str, ...] = ()
     protocols: dict[str, str] = field(default_factory=dict)
+    groups: dict[str, str] = field(default_factory=dict)
 
 
 def _context(verify: bool) -> ssl.SSLContext:
@@ -152,4 +155,5 @@ def probe(host: str, port: int = 443, timeout: float = 5.0) -> TlsInfo:
         not_after=not_after,
         names=names,
         protocols=probe_protocols(host, port, timeout),
+        groups=probe_groups(host, port, timeout),
     )

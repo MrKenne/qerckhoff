@@ -39,6 +39,7 @@ keys, IVs, and padding.
 - Day 20: `qerckhoff inventory --format cbom` exports a CBOM-style (CycloneDX 1.6 shape) bill of materials
 - Day 21: `qerckhoff report` prints a Quantum Readiness Report with a verdict and an action plan (release 0.3.0)
 - Day 22: `qerckhoff tls HOST` checks the protocol versions, cipher and certificate of a server
+- Day 23: `qerckhoff tls` probes post-quantum key exchange groups (X25519MLKEM768 and others) and reports TLS006
 
 ## Safety
 
@@ -153,5 +154,33 @@ Only test servers you own or that are meant for testing.
 
 Limits: for an untrusted certificate Python gives no subject or expiry date.
 A protocol shown as "not tested" means this machine's OpenSSL could not try
-it, not that the server refuses it. Key exchange groups (post-quantum
-hybrids) are not detected yet. No revocation, chain or key-size checks.
+it, not that the server refuses it. Post-quantum key exchange is probed (see below). No revocation, chain or key-size checks.
+
+## Post-quantum key exchange
+
+`qerckhoff tls HOST` also asks the server which key exchange groups it
+accepts. For each group it sends a minimal TLS 1.3 ClientHello that offers
+only that group and no key share. A server that supports the group replies
+with a HelloRetryRequest naming it, and a server that does not sends an
+alert. The probe reads that first reply and closes the connection. No key
+exchange is completed and no data is sent.
+
+Groups probed: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, the
+older draft name X25519Kyber768Draft00, and classical X25519 as a control.
+Each is reported as supported, not supported or unknown.
+
+```
+qerckhoff tls example.com
+qerckhoff tls example.com --fail-on low
+```
+
+TLS006 (info): reported when every post-quantum group was tried and
+refused. Because `--fail-on` defaults to `info`, such a server makes the
+command exit 1. Use `--fail-on low` to ignore it. An unknown answer never
+produces a finding.
+
+Limits: group ids and message layouts were written from memory of RFC 8446
+and the hybrid key exchange drafts. Only the first reply record is read, so
+a server that splits its reply gives unknown. The server's own preference
+order is not measured, only support. A draft group is not a sign of a
+current deployment.
