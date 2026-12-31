@@ -40,6 +40,7 @@ keys, IVs, and padding.
 - Day 21: `qerckhoff report` prints a Quantum Readiness Report with a verdict and an action plan (release 0.3.0)
 - Day 22: `qerckhoff tls HOST` checks the protocol versions, cipher and certificate of a server
 - Day 23: `qerckhoff tls` probes post-quantum key exchange groups (X25519MLKEM768 and others) and reports TLS006
+- Day 24: GitHub Action (composite, SARIF upload, self-test workflow)
 
 ## Safety
 
@@ -184,3 +185,50 @@ and the hybrid key exchange drafts. Only the first reply record is read, so
 a server that splits its reply gives unknown. The server's own preference
 order is not measured, only support. A draft group is not a sign of a
 current deployment.
+
+## GitHub Action
+
+Run Qerckhoff on every push and pull request, and send the results to the
+repository's **Security > Code scanning** tab.
+
+```yaml
+name: crypto-scan
+on: [push, pull_request]
+
+permissions:
+  contents: read
+  security-events: write   # needed to upload SARIF
+
+jobs:
+  qerckhoff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: YOUR-USERNAME/qerckhoff@main
+        with:
+          path: .
+          fail-on: high
+```
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `path` | `.` | File or folder to scan |
+| `fail-on` | `high` | Lowest severity that fails the job |
+| `config` | empty | Path to a `.qerckhoff.toml` (empty = auto-detect) |
+| `no-config` | `false` | Ignore any config file |
+| `python-version` | `3.12` | Python used to run the scan |
+| `sarif-file` | `qerckhoff.sarif` | Where the SARIF report is written |
+| `upload-sarif` | `true` | Upload the SARIF to code scanning |
+
+Output: `exit-code` (0 clean, 1 findings at or above `fail-on`, 2 error).
+
+Notes:
+
+- The SARIF is uploaded even when the scan fails, and the job fails afterwards.
+- Code scanning upload needs a public repository or GitHub Advanced Security.
+  On a private repository without it, set `upload-sarif: "false"`; the log
+  report and the exit code still work.
+- Pull requests from forks get a read-only token, so the upload step is allowed
+  to fail without failing the job.
+- After the v1.0.0 release, pin to the tag (`@v1.0.0`) instead of `@main`.
+- This repository tests its own action in `.github/workflows/action-test.yml`.
