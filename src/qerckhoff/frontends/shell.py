@@ -120,13 +120,49 @@ def _split_commands(tokens: list[str]) -> list[list[str]]:
     return commands
 
 
-def _strip_prefixes(words: list[str]) -> list[str]:
-    """Remove leading 'if', 'do', ... and leading VAR=value words."""
-    index = 0
-    while index < len(words) and (
-        words[index] in _LEADING_KEYWORDS or _ASSIGNMENT.match(words[index])
-    ):
+# Programs that only run another program. Each maps to the options that take a
+# separate value, so "sudo -u root openssl ..." still finds openssl.
+_WRAPPERS: dict[str, frozenset[str]] = {
+    "sudo": frozenset(
+        {"-u", "-g", "-h", "-p", "-C", "-r", "-t", "-U", "-D", "-R", "-T"}
+    ),
+    "doas": frozenset({"-u", "-C"}),
+    "env": frozenset({"-u", "-C", "-S"}),
+    "nice": frozenset({"-n"}),
+    "nohup": frozenset(),
+    "time": frozenset(),
+    "exec": frozenset({"-a"}),
+}
+
+
+def _wrapper_end(words: list[str], index: int) -> int | None:
+    """If words[index] is a wrapper, return the index after its options."""
+    takes_value = _WRAPPERS.get(PurePosixPath(words[index]).name)
+    if takes_value is None:
+        return None
+    index += 1
+    while index < len(words) and words[index].startswith("-"):
+        option = words[index]
         index += 1
+        if option == "--":
+            break
+        if option in takes_value:
+            index += 1
+    return index
+
+
+def _strip_prefixes(words: list[str]) -> list[str]:
+    """Remove leading 'if', 'do', VAR=value words and wrappers like 'sudo'."""
+    index = 0
+    while index < len(words):
+        word = words[index]
+        if word in _LEADING_KEYWORDS or _ASSIGNMENT.match(word):
+            index += 1
+            continue
+        end = _wrapper_end(words, index)
+        if end is None:
+            break
+        index = end
     return words[index:]
 
 

@@ -38,7 +38,7 @@ def _run_inventory(
     errors: list[str] = []
     for file in files:
         try:
-            text = file.read_text(encoding="utf-8", errors="replace")
+            text = file.read_text(encoding="utf-8-sig", errors="replace")
         except OSError as exc:
             errors.append(f"error: cannot read {file}: {exc}")
             continue

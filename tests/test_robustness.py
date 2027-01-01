@@ -1,8 +1,8 @@
 """Robustness tests: odd real-world files must never crash the scanner.
 
 The first group only checks that the scanner survives. The second group
-holds real-world probes marked xfail: a failing probe is a finding to fix
-later, not a broken build.
+holds real-world probes found while dogfooding; they are now ordinary
+regression tests.
 """
 
 import subprocess
@@ -98,7 +98,6 @@ def test_folder_named_like_a_script(tmp_path, command):
     assert result.returncode in (0, 1, 2)
 
 
-@pytest.mark.xfail(reason="real-world probe: a failure is a finding", strict=False)
 @pytest.mark.parametrize(
     "filename,data,rule,present",
     [pytest.param(f, d, r, p, id=i) for i, f, d, r, p in PROBES],

@@ -41,6 +41,7 @@ keys, IVs, and padding.
 - Day 22: `qerckhoff tls HOST` checks the protocol versions, cipher and certificate of a server
 - Day 23: `qerckhoff tls` probes post-quantum key exchange groups (X25519MLKEM768 and others) and reports TLS006
 - Day 24: GitHub Action (composite, SARIF upload, self-test workflow)
+- Day 25: dogfooding on real projects (BOM, sudo wrappers, digest_size fixes)
 
 ## Safety
 
@@ -232,3 +233,35 @@ Notes:
   to fail without failing the job.
 - After the v1.0.0 release, pin to the tag (`@v1.0.0`) instead of `@main`.
 - This repository tests its own action in `.github/workflows/action-test.yml`.
+
+## Dogfooding
+
+Qerckhoff was run on four real open-source projects (shallow clones, scanned
+with `--no-config`) to look for crashes and false positives. The harness is
+`scripts/dogfood.py`; the latest counts are in `docs/dogfooding-results.md`.
+
+| Project | Language | Files | Findings | Verdict |
+| --- | --- | --- | --- | --- |
+| itsdangerous | Python | 16 | 1 | 1 true positive (SHA-1 as the default signer hash) |
+| tiny-AES-c | C | 5 | 0 | Correct: it implements AES itself and never calls OpenSSL |
+| testssl.sh | shell | 19 | 0 | Not reliable: it calls `$OPENSSL`, which is not recognised |
+| paramiko | Python | 70 | 7 | 5 true positives (3 in test code), 2 false positives |
+
+Before the fixes: 8 findings, 6 true positives (3 of them in test code) and 2
+false positives. No crashes, and every project scanned in under 10 seconds.
+
+What it found, all fixed in Day 25:
+
+- A UTF-8 byte-order mark made a Python file unparseable, so it was skipped.
+- `sudo openssl ...` was not recognised (also `doas`, `env`, `nohup`, `time`,
+  `nice`, `exec`).
+- `sha1().digest_size` was flagged although nothing is hashed.
+
+Known limits this exposed:
+
+- A command named through a variable (`$OPENSSL enc ...`) is not recognised,
+  so scripts written that way are mostly invisible to the openssl rules.
+- A mode referenced as a name (`"mode": modes.CBC`) is not a call, so it is
+  not seen.
+- Four projects is a small sample. The percentages are illustrations, not a
+  benchmark.

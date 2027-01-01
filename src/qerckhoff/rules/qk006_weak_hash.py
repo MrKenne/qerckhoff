@@ -1,5 +1,6 @@
 """QK006: broken hash functions (MD4, MD5, SHA-1)."""
 
+import re
 from collections.abc import Iterator, Sequence
 
 from qerckhoff.core.finding import Finding
@@ -23,8 +24,16 @@ _PYTHON_CALLS = {
     _HAZMAT + "MD5": "MD5",
     _HAZMAT + "SHA1": "SHA-1",
 }
+
 # Calls whose first argument names the algorithm: hashlib.new("md5").
 _PYTHON_BY_NAME = {"hashlib.new", "hashlib.pbkdf2_hmac"}
+
+# `sha1().digest_size` hashes nothing: it only asks how long a digest is.
+# Found by scanning paramiko. If the same line also makes a real weak call,
+# that call is skipped as well (a known limit).
+_SIZE_QUERY = re.compile(
+    r"\b(?:md4|md5|sha1)\(\s*\)\s*\.(?:digest_size|block_size|name)\b"
+)
 
 
 def _canonical(name: str) -> str:
@@ -68,6 +77,10 @@ def _python_weak_hash(call: PyCall) -> str | None:
     return None
 
 
+def _only_asks_size(call: PyCall) -> bool:
+    return bool(_SIZE_QUERY.search(call.source))
+
+
 @registry.register
 class WeakHash(Rule):
     rule_id = "QK006"
@@ -89,5 +102,5 @@ class WeakHash(Rule):
     ) -> Iterator[Finding]:
         for call in calls:
             label = _python_weak_hash(call)
-            if label is not None:
+            if label is not None and not _only_asks_size(call):
                 yield self.finding(_message(label), path, call.line, call.source)

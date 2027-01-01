@@ -6,10 +6,10 @@ Counts are raw findings, before any manual triage.
 
 | Project | Language | Commit | Files | Findings | High+ | Errors | Exit | Seconds | Crashes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| itsdangerous | Python | 672971d | 16 | 1 | 0 | 0 | 1 | 1.2 | none |
-| tiny-AES-c | C | 2385675 | 5 | 0 | 0 | 0 | 0 | 1.0 | none |
-| testssl.sh | shell | 2adaa16 | 19 | 0 | 0 | 0 | 0 | 9.5 | none |
-| paramiko | Python | e930732 | 70 | 7 | 0 | 0 | 1 | 5.9 | none |
+| itsdangerous | Python | 672971d | 16 | 1 | 0 | 0 | 1 | 2.2 | none |
+| tiny-AES-c | C | 2385675 | 5 | 0 | 0 | 0 | 0 | 0.8 | none |
+| testssl.sh | shell | 2adaa16 | 19 | 0 | 0 | 0 | 0 | 5.4 | none |
+| paramiko | Python | e930732 | 70 | 5 | 0 | 0 | 1 | 5.6 | none |
 
 ## Findings per rule
 
@@ -18,4 +18,4 @@ Counts are raw findings, before any manual triage.
 | itsdangerous | 1 | 0 |
 | tiny-AES-c | 0 | 0 |
 | testssl.sh | 0 | 0 |
-| paramiko | 4 | 3 |
+| paramiko | 2 | 3 |

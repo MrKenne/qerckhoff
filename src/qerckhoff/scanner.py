@@ -46,5 +46,5 @@ def scan_text(path: str, text: str) -> list[Finding]:
 
 def scan_file(path: str | Path) -> list[Finding]:
     file = Path(path)
-    text = file.read_text(encoding="utf-8", errors="replace")
+    text = file.read_text(encoding="utf-8-sig", errors="replace")
     return scan_text(file.as_posix(), text)
