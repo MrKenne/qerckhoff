@@ -28,3 +28,10 @@ The demos contain the vulnerable commands on purpose, so Qerckhoff flags them:
 
 These files are educational. The keys and passwords in them are demo values.
 Never reuse them.
+
+## qk007_bitflip_demo.sh
+
+Changes an AES-128-CTR message without the key (`0100` becomes `9100`), shows
+that decryption accepts it silently. The fix (a MAC) is in the Python demo: a MAC in the same file would silence QK007 on it.
+Run it on Kali with `bash lab/qk007_bitflip_demo.sh`. A pure-Python version
+that runs anywhere is `python -m qerckhoff.demo_bitflip`.

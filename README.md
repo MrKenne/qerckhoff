@@ -42,6 +42,7 @@ keys, IVs, and padding.
 - Day 23: `qerckhoff tls` probes post-quantum key exchange groups (X25519MLKEM768 and others) and reports TLS006
 - Day 24: GitHub Action (composite, SARIF upload, self-test workflow)
 - Day 25: dogfooding on real projects (BOM, sudo wrappers, digest_size fixes)
+- Day 26: bit-flip demo (why QK007 matters)
 
 ## Safety
 
@@ -265,3 +266,27 @@ Known limits this exposed:
   not seen.
 - Four projects is a small sample. The percentages are illustrations, not a
   benchmark.
+
+## Bit-flip demo
+
+QK007 flags CBC, CTR, CFB and OFB used without a MAC. The demo shows the
+damage. Encryption hides data, but it does not stop someone changing it.
+
+```powershell
+python -m qerckhoff.demo_bitflip
+```
+
+It encrypts `PAY ALICE 0100 EUR`. An attacker who never sees the key flips
+ciphertext bits, and the receiver decrypts `PAY ALICE 9100 EUR` without any
+error. The same tampering against encrypt-then-MAC (HMAC-SHA256) is rejected
+before anything is decrypted.
+
+- The Python demo uses a toy keystream cipher so it needs no dependencies.
+  CTR, CFB and OFB are also "plaintext XOR keystream", so they share the
+  weakness. The toy cipher is for teaching only.
+- `lab/qk007_bitflip_demo.sh` does the same with real `openssl enc
+  -aes-128-ctr` (run it on Kali: `bash lab/qk007_bitflip_demo.sh`).
+- In CBC the flip is less clean: changing a bit in one block garbles that
+  block and flips the same bit in the next one. An attacker can still use it.
+- The fix is to use an authenticated mode (AES-GCM) or to MAC the ciphertext
+  and check the MAC before decrypting.
