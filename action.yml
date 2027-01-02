@@ -1,6 +1,6 @@
 name: "Qerckhoff crypto scan"
 description: "Find cryptographic misuse in shell, Python and C code and report it to GitHub code scanning."
-author: "YOUR-USERNAME"
+author: "MrKenne"
 branding:
   icon: lock
   color: blue
