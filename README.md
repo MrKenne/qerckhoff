@@ -43,6 +43,7 @@ keys, IVs, and padding.
 - Day 24: GitHub Action (composite, SARIF upload, self-test workflow)
 - Day 25: dogfooding on real projects (BOM, sudo wrappers, digest_size fixes)
 - Day 26: bit-flip demo (why QK007 matters)
+- Day 27: MkDocs documentation site with a docs workflow
 
 ## Safety
 
@@ -206,7 +207,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: YOUR-USERNAME/qerckhoff@main
+      - uses: MrKenne/qerckhoff@main
         with:
           path: .
           fail-on: high
@@ -290,3 +291,19 @@ before anything is decrypted.
   block and flips the same bit in the next one. An attacker can still use it.
 - The fix is to use an authenticated mode (AES-GCM) or to MAC the ciphertext
   and check the MAC before decrypting.
+
+## Documentation
+
+The documentation site is built with MkDocs (Material theme) from the `docs/`
+folder: usage, the rule list, inventory and readiness, the TLS check, the
+GitHub Action, the demos, the dogfooding results and the devlog.
+
+```powershell
+pip install -r requirements-docs.txt
+mkdocs serve
+```
+
+Then open http://127.0.0.1:8000. The `docs` workflow builds the site on every
+push and pull request, and publishes it to the `gh-pages` branch when `main`
+changes. To serve it, set **Settings > Pages > Source** to "Deploy from a
+branch", branch `gh-pages`, folder `/ (root)`.

@@ -1,0 +1,32 @@
+site_name: Qerckhoff
+site_description: Educational static analyzer for cryptographic misuse and post-quantum readiness.
+site_url: https://mrkenne.github.io/qerckhoff/
+repo_url: https://github.com/MrKenne/qerckhoff
+repo_name: MrKenne/qerckhoff
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.top
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Usage: usage.md
+  - Rules: rules.md
+  - Inventory and readiness: inventory.md
+  - TLS check: tls.md
+  - GitHub Action: action.md
+  - Demos: demos.md
+  - Dogfooding: dogfooding-results.md
+  - Devlog: devlog/index.md
