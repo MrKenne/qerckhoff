@@ -44,6 +44,7 @@ keys, IVs, and padding.
 - Day 25: dogfooding on real projects (BOM, sudo wrappers, digest_size fixes)
 - Day 26: bit-flip demo (why QK007 matters)
 - Day 27: MkDocs documentation site with a docs workflow
+- Day 28: hardening. Recognises `$OPENSSL` style commands and warns about Python files that cannot be parsed.
 
 ## Safety
 
@@ -246,7 +247,7 @@ with `--no-config`) to look for crashes and false positives. The harness is
 | --- | --- | --- | --- | --- |
 | itsdangerous | Python | 16 | 1 | 1 true positive (SHA-1 as the default signer hash) |
 | tiny-AES-c | C | 5 | 0 | Correct: it implements AES itself and never calls OpenSSL |
-| testssl.sh | shell | 19 | 0 | Not reliable: it calls `$OPENSSL`, which is not recognised |
+| testssl.sh | shell | 19 | 0 | Readable since Day 28: it calls `$OPENSSL`, which the scanner now recognises, which is not recognised |
 | paramiko | Python | 70 | 7 | 5 true positives (3 in test code), 2 false positives |
 
 Before the fixes: 8 findings, 6 true positives (3 of them in test code) and 2
@@ -292,6 +293,11 @@ before anything is decrypted.
 - The fix is to use an authenticated mode (AES-GCM) or to MAC the ciphertext
   and check the MAC before decrypting.
 
+## Hardening
+
+- Commands named through an OpenSSL variable (`$OPENSSL enc -aes-128-ecb`, `"${OPENSSL}"`, `${OPENSSL:-openssl}`) are scanned like `openssl`. The variable name must start with `openssl`.
+- A Python file with a syntax error prints `warning: <path>: not scanned, invalid Python: ...` on stderr. The exit code still depends only on findings.
+- testssl.sh, which uses `$OPENSSL` everywhere, now gives 12 findings (QK002 x6, QK003 x6). See `docs/dogfooding-results.md` for the triage.
 ## Documentation
 
 The documentation site is built with MkDocs (Material theme) from the `docs/`

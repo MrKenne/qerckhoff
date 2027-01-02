@@ -23,6 +23,6 @@ Run `qerckhoff explain QK001` (and so on) for the full explanation of a rule.
 - QK002 and QK003 read shell scripts only, not Python or C.
 - `sudo`, `doas`, `env`, `nohup`, `time`, `nice` and `exec` in front of a
   command are skipped, so `sudo openssl enc ...` is recognised.
-- A command named through a variable (`$OPENSSL enc ...`) is not recognised.
+- A command named through a variable is recognised when the variable name starts with `openssl` (for example `$OPENSSL`, `"${OPENSSL}"` or `${OPENSSL:-openssl}`). Any other variable (`$TOOL enc ...`) is not recognised, because the scanner cannot know what it holds.
 - A mode referenced by name rather than called (`"mode": modes.CBC`) is not
   seen.

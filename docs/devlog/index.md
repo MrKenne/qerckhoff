@@ -1,6 +1,6 @@
 # Devlog
 
-One entry per day of the build.
+One short entry per day.
 
 - [Day 1: Project foundation](day-01.md)
 - [Day 2: Python package skeleton](day-02.md)
@@ -29,3 +29,4 @@ One entry per day of the build.
 - [Day 25: Dogfooding](day-25.md)
 - [Day 26: Bit-flip demo](day-26.md)
 - [Day 27: MkDocs documentation site](day-27.md)
+- [Day 28: Hardening](day-28.md)

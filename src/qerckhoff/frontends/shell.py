@@ -23,6 +23,17 @@ _OPERATOR_CHARS = frozenset("();&|<>")
 _REDIRECT_CHARS = frozenset("<>")
 
 
+# Scripts often call openssl through a variable: $OPENSSL, "${OPENSSL}",
+# ${OPENSSL:-openssl}. A variable whose name starts with "openssl" counts.
+_OPENSSL_VARIABLE = re.compile(
+    r"^\$\{?openssl\w*(?::?-[^}]*)?\}?$", re.IGNORECASE
+)
+
+
+def _is_openssl_name(program: str) -> bool:
+    return program == "openssl" or bool(_OPENSSL_VARIABLE.match(program))
+
+
 @dataclass(frozen=True)
 class ShellCommand:
     """One command found in a script."""
@@ -38,7 +49,7 @@ class ShellCommand:
 
     @property
     def is_openssl(self) -> bool:
-        return self.program == "openssl"
+        return _is_openssl_name(self.program)
 
     @property
     def subcommand(self) -> str | None:

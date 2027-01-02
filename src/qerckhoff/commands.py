@@ -7,6 +7,7 @@ from qerckhoff.config import Config, ConfigError, find_config, load_config
 from qerckhoff.core.finding import Finding
 from qerckhoff.core.severity import Severity
 from qerckhoff.discovery import find_scripts, relative_path
+from qerckhoff.parse_check import parse_warning
 from qerckhoff.reporters.json_report import format_json
 from qerckhoff.reporters.sarif import format_sarif
 from qerckhoff.reporters.text import format_text
@@ -63,12 +64,16 @@ def run_scan(
 
     findings: list[Finding] = []
     errors: list[str] = []
+    parse_notes: list[str] = []
     for file in files:
         try:
             found = scan_file(file)
         except OSError as exc:
             errors.append(f"error: cannot read {file}: {exc}")
             continue
+        problem = parse_warning(file)
+        if problem:
+            parse_notes.append(problem)
         ignored = config.ignored_rules(relative_path(file, base))
         findings.extend(item for item in found if item.rule_id not in ignored)
 
@@ -85,4 +90,4 @@ def run_scan(
         exit_code = EXIT_FINDINGS
     else:
         exit_code = EXIT_CLEAN
-    return ScanResult(report, tuple(errors), exit_code, notes)
+    return ScanResult(report, tuple(errors), exit_code, (*notes, *parse_notes))

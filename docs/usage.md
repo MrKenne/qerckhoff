@@ -59,3 +59,11 @@ Prints what the rule flags, why it matters, and how to fix it. See the
 
 - [Inventory and readiness](inventory.md): `inventory` and `report`.
 - [TLS check](tls.md): `tls`.
+
+## Files that cannot be parsed
+
+A `.py` file with a syntax error cannot be analysed. Qerckhoff no longer skips it quietly. It prints a warning on stderr with the path, the reason and the line:
+
+    warning: app/broken.py: not scanned, invalid Python: invalid syntax (line 1)
+
+The warning does not change the exit code. The exit code still depends only on findings (0 clean, 1 findings, 2 error), so a broken file never hides a finding in another file, and never fails a build by itself. Read the warnings: a file that was not scanned is not a file that was found clean.
