@@ -247,7 +247,7 @@ with `--no-config`) to look for crashes and false positives. The harness is
 | --- | --- | --- | --- | --- |
 | itsdangerous | Python | 16 | 1 | 1 true positive (SHA-1 as the default signer hash) |
 | tiny-AES-c | C | 5 | 0 | Correct: it implements AES itself and never calls OpenSSL |
-| testssl.sh | shell | 19 | 0 | Readable since Day 28: it calls `$OPENSSL`, which the scanner now recognises, which is not recognised |
+| testssl.sh | shell | 19 | 12 | Readable since Day 28: it calls `$OPENSSL`, which the scanner now recognises (QK002 x6, QK003 x6). Triage in docs/dogfooding-results.md |
 | paramiko | Python | 70 | 7 | 5 true positives (3 in test code), 2 false positives |
 
 Before the fixes: 8 findings, 6 true positives (3 of them in test code) and 2
